@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
+/* ========== THEME TOKENS (auto light/dark) ========== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light defaults */
+  --bg: #ffffff;
+  --fg: #171717;
+  --muted: #6b7280;
+  --surface: #f4f5f7;
+  --surface-2: #eceff1;
+  --brand: #f97316;     /* orange-500 */
+  --brand-600: #ea580c; /* hover */
+  --brand-700: #c2410c; /* active */
+  --border: #e5e7eb;
+
+  --radius: 8px;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root[data-theme="dark"] {
+  --bg: #18181b;        
+  --fg: #f4f4f5;        
+  --muted: #a1a1aa;     
+  --surface: #27272a;   
+  --surface-2: #3f3f46; 
+  --brand: #f97316;
+  --brand-600: #ea580c;
+  --brand-700: #c2410c;
+  --border: #3f3f46;
+  color-scheme: dark;
 }
 
+/* Auto-follow system if no manual data-theme is set */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme]) {
+    --bg: #18181b;
+    --fg: #f4f4f5;
+    --muted: #a1a1aa;
+    --surface: #27272a;
+    --surface-2: #3f3f46;
+    --brand: #f97316;
+    --brand-600: #ea580c;
+    --brand-700: #c2410c;
+    --border: #3f3f46;
+    color-scheme: dark;
   }
 }
 
+/* ========== BASE ========== */
+html, body { height: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.container { @apply mx-auto max-w-[1120px] px-4 md:px-6 lg:px-8; }
+
+/* ========== TOKEN ALIASES (v4 utilities) ========== */
+/* Backgrounds */
+@utility bg-bg { background-color: var(--bg); }
+@utility bg-fg { background-color: var(--fg); }
+@utility bg-surface { background-color: var(--surface); }
+@utility bg-surface-2 { background-color: var(--surface-2); }
+@utility bg-brand { background-color: var(--brand); }
+
+/* Text */
+@utility text-fg { color: var(--fg); }
+@utility text-muted { color: var(--muted); }
+@utility text-brand { color: var(--brand); }
+
+/* Borders (use with border, border-b, etc.) */
+@utility border-border { border-color: var(--border); }
+
+/* Radius */
+@utility rounded-app { border-radius: var(--radius); }
+
+/* ========== BUTTONS (two variants) ========== */
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-app px-4 py-2 text-sm font-medium transition-colors;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand text-black border border-transparent;
+}
+.btn-primary:hover { background-color: var(--brand-600); }
+.btn-primary:active { background-color: var(--brand-700); }
+
+@utility btn-secondary {
+  @apply btn border border-border text-fg bg-transparent hover:bg-surface-2;
 }
