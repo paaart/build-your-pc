@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import mockData from "../app/data/MockData";
+import mockData from "../app/data/mockData";
 
 const AUTOPLAY_MS = 4500;
 

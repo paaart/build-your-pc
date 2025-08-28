@@ -28,7 +28,10 @@ export default function Header() {
           <Image src="/logo.png" alt="Brand" width={100} height={32} priority />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block md:max-w-[52rem]">
+        <nav
+          aria-label="Primary"
+          className="hidden min-w-0 lg:block lg:max-w-[52rem]"
+        >
           <ul className="flex items-center gap-4 overflow-x-auto whitespace-nowrap pr-2">
             {links.map(({ href, label }) => {
               const active = pathname?.startsWith(href);
@@ -55,7 +58,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <form action="/search" className="hidden md:flex items-center gap-2">
+          <form action="/search" className="hidden lg:flex items-center gap-2">
             <input
               type="text"
               name="search"
@@ -64,9 +67,6 @@ export default function Header() {
               placeholder="Search here"
               className="rounded-app border border-border bg-surface-2 px-3 py-1.5 text-sm placeholder:text-muted"
             />
-            <button type="submit" className="btn-secondary">
-              Search
-            </button>
           </form>
 
           <Link
@@ -94,7 +94,7 @@ export default function Header() {
           </Link>
 
           <button
-            className="inline-flex h-9 w-9 items-center justify-center rounded-app border border-border md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-app border border-border lg:hidden"
             aria-label="Open menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -110,7 +110,7 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-border bg-surface">
+        <div className="lg:hidden border-t border-border bg-surface">
           <div className="p-4">
             <form action="/search" className="flex items-center gap-2">
               <input
