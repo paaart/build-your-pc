@@ -1,6 +1,8 @@
+// components/ProductsGrid.js
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function ProductsGrid({
   products,
@@ -8,10 +10,10 @@ export default function ProductsGrid({
   sort = "relevance",
   onSort,
   resetKey,
+  onAddToCart, // optional: (product) => void
 }) {
   const [page, setPage] = useState(0);
 
-  // NEW: whenever resetKey changes, jump back to page 0
   useEffect(() => {
     setPage(0);
   }, [resetKey]);
@@ -20,11 +22,11 @@ export default function ProductsGrid({
     const copy = products.slice();
     switch (sort) {
       case "price-asc":
-        return copy.sort((a, b) => a.priceNum - b.priceNum);
+        return copy.sort((a, b) => (a.priceNum ?? 0) - (b.priceNum ?? 0));
       case "price-desc":
-        return copy.sort((a, b) => b.priceNum - a.priceNum);
+        return copy.sort((a, b) => (b.priceNum ?? 0) - (a.priceNum ?? 0));
       case "rating-desc":
-        return copy.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        return copy.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
       default:
         return copy; // relevance
     }
@@ -37,9 +39,12 @@ export default function ProductsGrid({
   function go(p) {
     const clamped = Math.min(Math.max(p, 0), totalPages - 1);
     setPage(clamped);
-    if (typeof window !== "undefined")
+    if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
+
+  const getHref = (p) => `/products/${p.slug ?? p.id}`;
 
   return (
     <section className="w-full">
@@ -67,33 +72,47 @@ export default function ProductsGrid({
       {/* grid */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {pageItems.map((p) => (
-          <article
-            key={p.id}
+          <div
+            key={p.slug ?? p.id}
             className="group relative overflow-hidden rounded-app border border-border bg-surface"
           >
-            <div className="relative aspect-square w-full">
-              <Image
-                src={p.img}
-                alt={p.name}
-                fill
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-                sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
-              />
-            </div>
-            <div className="p-3">
-              <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
-              <div className="mt-1 text-sm text-muted">
-                {p.brand} • {p.category}
+            {/* Image + info clickable */}
+            <Link
+              href={getHref(p)}
+              className="block"
+              aria-label={`${p.name} – view details`}
+            >
+              <div className="relative aspect-square w-full">
+                <Image
+                  src={p.img}
+                  alt={p.name}
+                  fill
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                />
               </div>
-              <div className="mt-2 flex items-center justify-between">
-                <div className="text-base font-semibold">{p.price}</div>
-                <div className="text-xs text-muted">{p.rating}★</div>
+              <div className="p-3">
+                <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
+                <div className="mt-1 text-sm text-muted">
+                  {p.brand} • {p.category}
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <div className="text-base font-semibold">{p.price}</div>
+                  <div className="text-xs text-muted">{p.rating}★</div>
+                </div>
               </div>
-              <button className="btn-primary mt-3 w-full text-sm">
+            </Link>
+
+            {/* Add to cart (not inside Link) */}
+            <div className="px-3 pb-3">
+              <button
+                className="btn-primary mt-1 w-full text-sm"
+                onClick={() => onAddToCart?.(p)}
+              >
                 Add to cart
               </button>
             </div>
-          </article>
+          </div>
         ))}
       </div>
 

@@ -1,107 +1,61 @@
-"use client";
-import { useMemo, useState } from "react";
-import MediaQuad from "@/components/MediaQuad";
-import ProductsFilters, {
-  FilterOpenerButton,
-} from "@/components/ProductsFilters";
-import ProductsGrid from "@/components/ProductsGrid";
-import plpData from "@/app/data/plpData";
+// app/products/page.js
+import { getAllProducts } from "../data/catalogAdapter";
+import ProductClient from "./ProductClient";
+import plpDataHero from "@/app/data/plpData"; // for heroMedia only
 
-export default function ProductsPage() {
-  const { heroMedia, facets, products } = plpData;
+export const dynamic = "force-static";
 
-  const [q, setQ] = useState("");
-  const [filters, setFilters] = useState({
-    categories: [],
-    brands: [],
-    price: null,
-    rating: null,
-  });
-  const [sort, setSort] = useState("relevance");
-  const [filtersOpen, setFiltersOpen] = useState(false);
+function buildFacets(products) {
+  const categories = Array.from(
+    new Set(products.map((p) => p.categories?.[0] || "Products"))
+  ).sort();
 
-  const activeRange = useMemo(
-    () => facets.priceRanges.find((r) => r.id === filters.price) || null,
-    [filters.price, facets.priceRanges]
-  );
+  const brands = Array.from(
+    new Set(products.map((p) => p.brand).filter(Boolean))
+  ).sort();
 
-  const filtered = useMemo(() => {
-    const qNorm = q.trim().toLowerCase();
-    return products.filter((p) => {
-      if (qNorm) {
-        const hay = `${p.name} ${p.brand} ${p.category}`.toLowerCase();
-        if (!hay.includes(qNorm)) return false;
-      }
-      if (filters.categories.length && !filters.categories.includes(p.category))
-        return false;
-      if (filters.brands.length && !filters.brands.includes(p.brand))
-        return false;
-      if (activeRange) {
-        if (p.priceNum < activeRange.min || p.priceNum >= activeRange.max)
-          return false;
-      }
-      if (filters.rating && (p.rating || 0) < filters.rating) return false;
-      return true;
-    });
-  }, [products, q, filters, activeRange]);
+  // Price ranges similar to what you used
+  const min = Math.min(...products.map((p) => p.priceMin || 0));
+  const max = Math.max(...products.map((p) => p.priceMin || 0));
 
-  // NEW: build a reset key whenever user changes search/filters/sort
-  const resetKey = useMemo(
-    () => JSON.stringify({ q, filters, sort }),
-    [q, filters, sort]
-  );
+  // keep your familiar buckets; if all items are expensive it's still fine
+  const priceRanges = [
+    { id: "u1000", label: "Under ₹1,000", min: 0, max: 1000 },
+    { id: "u3000", label: "Under ₹3,000", min: 0, max: 3000 },
+    { id: "u5000", label: "Under ₹5,000", min: 0, max: 5000 },
+    { id: "a5000", label: "₹5,000+", min: 5000, max: Infinity },
+  ];
+
+  return { categories, brands, priceRanges };
+}
+
+export default async function ProductsPage() {
+  const normalized = await getAllProducts(); // from adapter
+
+  // map to the shape your ProductsGrid expects
+  const initialProducts = normalized.map((p) => ({
+    id: p.slug,
+    slug: p.slug,
+    name: p.title,
+    brand: p.brand,
+    category: p.categories?.[0] || "Products",
+    priceNum: p.priceMin || 0,
+    price:
+      p.priceMin != null
+        ? `₹${Number(p.priceMin).toLocaleString("en-IN")}`
+        : "—",
+    rating: 4, // mock for now
+    img: p.mainImage,
+  }));
+
+  const initialFacets = buildFacets(normalized);
+  const heroMedia = plpDataHero.heroMedia || [];
 
   return (
-    <main id="main" className="space-y-8">
-      <MediaQuad items={heroMedia} />
-
-      {/* Static search pill above PLP section */}
-      <section className="px-4">
-        <div className="mx-auto mb-4 flex w-full max-w-md items-center rounded-full border border-border bg-surface-2 pl-4 pr-2">
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search here"
-            className="w-full bg-transparent py-2 text-sm outline-none placeholder:text-muted"
-            spellCheck={false}
-            autoComplete="off"
-            aria-label="Search products"
-          />
-          <button
-            className="text-muted hover:text-fg"
-            onClick={() => setQ((v) => v.trim())}
-            aria-label="Search"
-          >
-            🔍
-          </button>
-        </div>
-
-        {/* Two-column layout */}
-        <div className="flex gap-4">
-          <ProductsFilters
-            facets={facets}
-            value={filters}
-            onChange={setFilters}
-            search={q}
-            onSearch={setQ}
-            mobileOpen={filtersOpen}
-            onCloseMobile={() => setFiltersOpen(false)}
-          />
-          <div className="min-w-0 flex-1">
-            <div className="mb-3 flex items-center justify-between lg:hidden">
-              <FilterOpenerButton onClick={() => setFiltersOpen(true)} />
-            </div>
-
-            <ProductsGrid
-              products={filtered}
-              sort={sort}
-              onSort={setSort}
-              resetKey={resetKey}
-            />
-          </div>
-        </div>
-      </section>
-    </main>
+    <ProductClient
+      initialProducts={initialProducts}
+      initialFacets={initialFacets}
+      heroMedia={heroMedia}
+    />
   );
 }
