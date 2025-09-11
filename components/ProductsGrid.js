@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "@/app/lib/cart";
 
 export default function ProductsGrid({
   products,
-  pageSize = 12,
+  pageSize = 8,
   sort = "relevance",
   onSort,
   resetKey,
@@ -17,6 +18,8 @@ export default function ProductsGrid({
   useEffect(() => {
     setPage(0);
   }, [resetKey]);
+
+  const { addItem } = useCart();
 
   const sorted = useMemo(() => {
     const copy = products.slice();
@@ -107,7 +110,17 @@ export default function ProductsGrid({
             <div className="px-3 pb-3">
               <button
                 className="btn-primary mt-1 w-full text-sm"
-                onClick={() => onAddToCart?.(p)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  // expect product shape from your PLP data
+                  addItem({
+                    id: p.slug ?? p.id,
+                    name: p.name,
+                    priceNum: p.priceNum, // make sure p.priceNum exists in your PLP mock
+                    img: p.img,
+                  });
+                }}
               >
                 Add to cart
               </button>

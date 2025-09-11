@@ -3,11 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useCart } from "@/app/lib/cart";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const pathname = usePathname();
+  const { itemsCount, openCart } = useCart();
 
   const links = [
     { href: "/bestsellers", label: "Bestsellers" },
@@ -76,22 +78,27 @@ export default function Header() {
             Sign in
           </Link>
 
-          <Link
-            href="/cart"
-            className="btn-primary h-9 relative inline-flex gap-2"
+          <button
+            onClick={() => {
+              console.log("clicked");
+              openCart();
+            }}
+            className="relative inline-flex h-9 items-center gap-2 rounded-lg bg-[#ffa62b] px-3 text-sm font-medium text-black"
             aria-label="Cart"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="currentColor"
                 d="M7 4h-2l-1 2H1v2h2l3.6 7.59l-1.35 2.45A1.994 1.994 0 0 0 6 20h12v-2H6.42a.25.25 0 0 1-.22-.37L7.1 15h7.45a2 2 0 0 0 1.79-1.11l3.58-6.49A1 1 0 0 0 19 6H7.42l-.7-2Z"
               />
             </svg>
             Cart
-            <span className="absolute -right-2 -top-2 rounded-full bg-brand px-1.5 text-[10px] text-black">
-              0
-            </span>
-          </Link>
+            {itemsCount > 0 && (
+              <span className="absolute -right-2 -top-2 rounded-full bg-black px-1.5 text-[10px] text-white">
+                {itemsCount}
+              </span>
+            )}
+          </button>
 
           <button
             className="inline-flex h-9 w-9 items-center justify-center rounded-app border border-border lg:hidden"

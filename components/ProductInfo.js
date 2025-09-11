@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { useCart } from "@/app/lib/cart";
 
 export default function ProductInfo({ product }) {
   const [qty, setQty] = useState(1);
   const inStock = product.inStock;
+  const { addItem } = useCart();
 
   function dec() {
     setQty((q) => Math.max(1, q - 1));
@@ -56,7 +58,19 @@ export default function ProductInfo({ product }) {
           </button>
         </div>
 
-        <button className="btn-primary px-4 py-2">Add to cart</button>
+        <button
+          className="btn-primary px-4 py-2"
+          onClick={() =>
+            addItem({
+              id: product.slug || product.id,
+              name: product.name,
+              priceNum: product.priceNum || product.price || 0,
+              img: product.images?.[0]?.src || product.mainImage || "",
+            })
+          }
+        >
+          Add to cart
+        </button>
         <button className="btn-secondary px-4 py-2">Buy now</button>
       </div>
 
